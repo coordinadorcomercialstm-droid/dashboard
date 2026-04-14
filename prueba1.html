@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Intelligence Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --primary-color: #4361ee;
+            --text-main: #2b2d42;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Contenedor del Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .status-bar {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Panel de Control Automático</h1>
+    <div id="reloj" class="status-bar">Actualizando datos...</div>
+</header>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <h3>Ventas por Categoría</h3>
+        <canvas id="chartBarras"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Tendencia Mensual</h3>
+        <canvas id="chartLineas"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Distribución de Mercado</h3>
+        <canvas id="chartPie"></canvas>
+    </div>
+</div>
+
+<script>
+    const URL_SCRIPT = 'TU_URL_DE_APPS_SCRIPT_AQUI';
+
+    async function actualizarDashboard() {
+        try {
+            const res = await fetch(URL_SCRIPT);
+            const data = await res.json();
+            
+            // Suponiendo que tus columnas se llaman: "Categoria", "Valor", "Mes", "Ventas"
+            const categorias = data.map(row => row.Categoria);
+            const valores = data.map(row => row.Valor);
+            const meses = data.map(row => row.Mes);
+            const ventas = data.map(row => row.Ventas);
+
+            renderBarChart(categorias, valores);
+            renderLineChart(meses, ventas);
+            renderPieChart(categorias, valores);
+
+            document.getElementById('reloj').innerText = "Última actualización: " + new Date().toLocaleTimeString();
+        } catch (error) {
+            console.error("Error cargando datos:", error);
+        }
+    }
+
+    function renderBarChart(labels, data) {
+        new Chart(document.getElementById('chartBarras'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Unidades',
+                    data: data,
+                    backgroundColor: '#4361ee'
+                }]
+            }
+        });
+    }
+
+    function renderLineChart(labels, data) {
+        new Chart(document.getElementById('chartLineas'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ventas ($)',
+                    data: data,
+                    borderColor: '#4cc9f0',
+                    tension: 0.3,
+                    fill: true,
+                    backgroundColor: 'rgba(76, 201, 240, 0.1)'
+                }]
+            }
+        });
+    }
+
+    function renderPieChart(labels, data) {
+        new Chart(document.getElementById('chartPie'), {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#4361ee', '#4cc9f0', '#f72585', '#7209b7']
+                }]
+            }
+        });
+    }
+
+    // Ejecutar al cargar
+    actualizarDashboard();
+
+    // Auto-actualizar cada 5 minutos (300,000 ms)
+    setInterval(actualizarDashboard, 300000);
+</script>
+
+</body>
+</html>
